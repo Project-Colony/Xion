@@ -519,11 +519,14 @@ impl XionApp {
                         .include_untracked(true)
                         .recurse_untracked_dirs(false)
                         .include_ignored(false)
-                        .include_unmodified(false);
+                        .include_unmodified(false)
+                        // On by default since git2 0.22. Browsing a folder must not
+                        // write to the repository's index.
+                        .update_index(false);
                     if let Ok(relative) = path.strip_prefix(&root)
                         && !relative.as_os_str().is_empty()
                     {
-                        options.pathspec(relative);
+                        options.pathspec(relative).ok()?;
                     }
                     let statuses = repo.statuses(Some(&mut options)).ok()?;
                     let mut map: HashMap<PathBuf, GitFileStatus> = HashMap::new();

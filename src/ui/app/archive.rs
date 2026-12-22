@@ -309,7 +309,11 @@ fn push_7z_entry(
 ) -> Result<(), String> {
     use sevenz_rust2::ArchiveEntry;
 
-    let entry = ArchiveEntry::from_path(path, name);
+    let mut entry = ArchiveEntry::from_path(path, name);
+    // Since sevenz-rust2 0.26, `from_path` also records the Unix file mode.
+    // Xion's 7z archives carry no attributes, on any platform.
+    entry.has_windows_attributes = false;
+    entry.windows_attributes = 0;
     let reader = if is_dir {
         None
     } else {
@@ -651,6 +655,30 @@ mod tests {
             "entries: {:?}",
             listed.iter().map(|e| &e.inner_path).collect::<Vec<_>>()
         );
+    }
+
+    /// A read-only or private source file must not come out of the archive
+    /// read-only or private: its mode is not recorded.
+    #[cfg(unix)]
+    #[test]
+    fn sevenz_does_not_store_the_file_mode() {
+        use std::os::unix::fs::PermissionsExt;
+
+        let root = tempfile::tempdir().unwrap();
+        let tree = root.path().join("tree");
+        std::fs::create_dir(&tree).unwrap();
+        let locked = tree.join("locked.txt");
+        std::fs::write(&locked, "locked").unwrap();
+        std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(0o400)).unwrap();
+        let out = root.path().join("tree.7z");
+
+        create_7z(&[tree], &out).unwrap();
+
+        let archive = sevenz_rust2::Archive::open(&out).unwrap();
+        assert_eq!(archive.files.len(), 2);
+        for entry in &archive.files {
+            assert!(!entry.has_windows_attributes, "{}", entry.name());
+        }
     }
 
     /// The list is read from the header and keeps the order the entry walk

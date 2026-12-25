@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.2.3](https://github.com/Project-Colony/Xion/compare/v0.2.2...v0.2.3) (2026-12-25)
+
+
+### Fixes
+
+* **deps:** bump moxcms from 0.8.1 to 0.8.2 ([#63](https://github.com/Project-Colony/Xion/issues/63)) ([3564ea2](https://github.com/Project-Colony/Xion/commit/3564ea20bc7651f0a00a997ddd0d73bf8664fd76))
+* **deps:** bump the cargo-minor group across 1 directory with 63 updates ([#57](https://github.com/Project-Colony/Xion/issues/57)) ([16a9cc1](https://github.com/Project-Colony/Xion/commit/16a9cc1c73f24ec13d13ba9a39af17a306a2a083))
+* **deps:** bump the cargo-minor group with 6 updates ([#61](https://github.com/Project-Colony/Xion/issues/61)) ([2e66fba](https://github.com/Project-Colony/Xion/commit/2e66fbab36de39359774176a16bed820a49fb561))
+* **deps:** fix the serde_json and git2 advisories and replace yanked crates ([#55](https://github.com/Project-Colony/Xion/issues/55)) ([876377d](https://github.com/Project-Colony/Xion/commit/876377dc78e426acbf240c2345d717098d945860))
+
 ## [0.2.2](https://github.com/Project-Colony/Xion/compare/v0.2.1...v0.2.2) (2026-11-24)
 
 

@@ -190,6 +190,7 @@
   "list_load_failed": "Could not load the folder",
   "list_no_results": "No results",
   "loading": "Loading…",
+  "location_local_disk": "Local disk ({name})",
   "location_network": "Network",
   "location_recent": "Recent",
   "location_this_pc": "This PC",

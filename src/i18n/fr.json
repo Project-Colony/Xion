@@ -190,6 +190,7 @@
   "list_load_failed": "Impossible de charger le dossier",
   "list_no_results": "Aucun résultat",
   "loading": "Chargement…",
+  "location_local_disk": "Disque local ({name})",
   "location_network": "Réseau",
   "location_recent": "Récents",
   "location_this_pc": "Ce PC",

@@ -16,6 +16,7 @@ use sysinfo::Disks;
 
 use crate::core::AppResult;
 use crate::filesystem::{FileOperationKind, FileWatcher, FsEntry, Page, WatchEvent};
+use crate::i18n::{t, tf};
 use crate::services::{
     FavoritesService, PreviewImageService, SearchIndex, ThumbnailService, VirtualWindow,
 };
@@ -224,10 +225,21 @@ pub(super) fn all_drives() -> Vec<(PathBuf, DiskUsage)> {
 
 pub(super) fn drive_label(root_path: &Path) -> String {
     let label = root_path.display().to_string();
-    if label.len() >= 2 && label.as_bytes().get(1) == Some(&b':') {
-        format!("Disque local ({})", &label[..2])
+    let name = if label.as_bytes().get(1) == Some(&b':') {
+        &label[..2]
     } else {
-        format!("Disque local ({})", label)
+        &label
+    };
+    tf("location_local_disk", &[("name", &name)])
+}
+
+/// The name of the tab at this position, counted from 1.
+pub(super) fn this_pc(position: usize) -> String {
+    let name = t("location_this_pc");
+    if position == 1 {
+        name.to_string()
+    } else {
+        format!("{name} {position}")
     }
 }
 
@@ -1012,6 +1024,26 @@ mod archive_type_tests {
                 ArchiveType::detect(Path::new(name)),
                 None,
                 "{name} should not be seen as an archive"
+            );
+        }
+    }
+}
+
+#[cfg(test)]
+mod place_name_tests {
+    use super::*;
+
+    /// Regression: both names were written in French in the code, so an
+    /// English window showed "Ce PC" and "Disque local (/)".
+    #[test]
+    fn tab_and_drive_names_come_from_the_translations() {
+        let name = t("location_this_pc");
+        assert_eq!(this_pc(1), name);
+        assert_eq!(this_pc(3), format!("{name} 3"));
+        for (drive, shown) in [("/", "/"), ("/home", "/home"), ("C:\\", "C:")] {
+            assert_eq!(
+                drive_label(Path::new(drive)),
+                tf("location_local_disk", &[("name", &shown)])
             );
         }
     }

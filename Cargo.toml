@@ -97,11 +97,12 @@ ignore = "0.4.35"
 encoding_rs = "0.8.44"
 mdns-sd = "0.22.0"
 
-# Already compiled into the binary: iced pulls it in through mundy, which reads
-# the desktop appearance settings. The single instance therefore costs no extra
-# dependency, only the version Cargo already agrees on.
+# For the single instance. iced 0.14 still pulls in zbus 5 through mundy, which
+# reads the desktop appearance settings, so both versions are compiled until
+# iced moves to zbus 6. The `tokio` feature stays off: see `try_serve` in
+# src/platform/unix.rs.
 [target.'cfg(unix)'.dependencies]
-zbus = "5.19.0"
+zbus = "6.11.1"
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.61.2", features = [

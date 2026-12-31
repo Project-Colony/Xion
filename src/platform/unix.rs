@@ -148,47 +148,50 @@ pub fn claim(open: Option<&Path>) -> Claim {
 /// Tries to become the owner of the well-known name.
 ///
 /// `None` means somebody else already owns it, or there is no session bus.
-fn try_serve(sender: std::sync::mpsc::Sender<PathBuf>) -> Option<zbus::blocking::Connection> {
-    let connection = zbus::blocking::connection::Builder::session()
-        .ok()?
-        .serve_at(SERVICE_PATH, OpenService { sender })
-        .ok()?
-        .build()
-        .ok()?;
+fn try_serve(sender: std::sync::mpsc::Sender<PathBuf>) -> Option<zbus::Connection> {
+    // Once `block_on` returns, zbus's helper thread keeps serving the
+    // connection. That comes with its default runtime only: its `tokio` feature
+    // would leave later launches without an answer.
+    zbus::block_on(async {
+        let connection = zbus::connection::Builder::session()
+            .serve_at(SERVICE_PATH, OpenService { sender })
+            .build()
+            .await
+            .ok()?;
 
-    // `DoNotQueue`, and the reply checked, both matter. The builder's `.name()`
-    // shortcut asks without it: a second launch was then *queued* behind the
-    // running instance, the request reported success, and the process went on
-    // to open its own window, the exact duplicate this module exists to
-    // prevent. Measured: two windows, two processes.
-    let reply = connection
-        .request_name_with_flags(SERVICE_NAME, zbus::fdo::RequestNameFlags::DoNotQueue.into())
-        .ok()?;
+        // `DO_NOT_QUEUE`, and the reply checked, both matter. The builder's
+        // `.name()` shortcut asks without it: a second launch was then *queued*
+        // behind the running instance, the request reported success, and the
+        // process went on to open its own window, the exact duplicate this
+        // module exists to prevent. Measured: two windows, two processes.
+        let reply = connection
+            .request_name_with_flags(SERVICE_NAME, zbus::fdo::RequestNameFlags::DO_NOT_QUEUE)
+            .await
+            .ok()?;
 
-    match reply {
-        zbus::fdo::RequestNameReply::PrimaryOwner => Some(connection),
-        // AlreadyOwner cannot happen, this connection was just created, and
-        // InQueue is impossible with DoNotQueue. Both mean "not ours".
-        _ => None,
-    }
+        match reply {
+            zbus::fdo::RequestNameReply::PrimaryOwner => Some(connection),
+            // AlreadyOwner cannot happen, this connection was just created, and
+            // InQueue is impossible with DO_NOT_QUEUE. Both mean "not ours".
+            _ => None,
+        }
+    })
 }
 
 /// Hands `open` to the running instance. `false` if nobody answered.
 fn forward(open: Option<&Path>) -> bool {
-    let Ok(connection) = zbus::blocking::Connection::session() else {
-        return false;
-    };
-    let Ok(proxy) =
-        zbus::blocking::Proxy::new(&connection, SERVICE_NAME, SERVICE_PATH, "org.xion.Xion")
-    else {
-        return false;
-    };
-
     // With no path to hand over there is still a reason to make the call: it
     // proves somebody is there, and it is what tells the running window to
     // raise itself.
     let path = open
         .map(|path| path.display().to_string())
         .unwrap_or_default();
-    proxy.call::<_, _, ()>("Open", &(path,)).is_ok()
+
+    zbus::block_on(async {
+        let connection = zbus::Connection::session().await?;
+        let proxy =
+            zbus::Proxy::new(&connection, SERVICE_NAME, SERVICE_PATH, "org.xion.Xion").await?;
+        proxy.call::<_, _, ()>("Open", &(path,)).await
+    })
+    .is_ok()
 }

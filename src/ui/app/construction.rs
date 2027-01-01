@@ -36,7 +36,7 @@ fn initial_tabs(
 ) -> (Vec<TabState>, usize) {
     let mut tabs: Vec<TabState> = if persisted.is_empty() {
         vec![TabState {
-            title: "Ce PC".to_string(),
+            title: this_pc(1),
             path: fallback,
         }]
     } else {
@@ -44,11 +44,7 @@ fn initial_tabs(
             .iter()
             .enumerate()
             .map(|(index, tab)| TabState {
-                title: if index == 0 {
-                    "Ce PC".to_string()
-                } else {
-                    format!("Ce PC {}", index + 1)
-                },
+                title: this_pc(index + 1),
                 path: tab.path.clone(),
             })
             .collect()
@@ -290,7 +286,7 @@ impl XionApp {
         let favorites = build_default_favorites(&state.config.user_favorites);
         let file_watcher = FileWatcherHandle::new(Box::new(NoopFileWatcher::new()));
         let tabs = vec![TabState {
-            title: "Ce PC".to_string(),
+            title: this_pc(1),
             path: start_path,
         }];
         let mut app = Self {

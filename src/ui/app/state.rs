@@ -20,7 +20,7 @@ use crate::ui::{GitFileStatus, UiMessage};
 
 use super::XionApp;
 use super::helpers::{build_tree_nodes, list_options_from_config};
-use super::types::{DirSize, PagedEntries, TabState, root_path_for, route_kind_from_path};
+use super::types::{DirSize, PagedEntries, TabState, root_path_for, route_kind_from_path, this_pc};
 
 /// How deep a directory-size walk goes.
 ///
@@ -404,11 +404,7 @@ impl XionApp {
 
     pub(super) fn add_tab(&mut self) -> Task<UiMessage> {
         let new_index = self.tab_manager.count() + 1;
-        let title = if new_index == 1 {
-            "Ce PC".to_string()
-        } else {
-            format!("Ce PC {}", new_index)
-        };
+        let title = this_pc(new_index);
         let path = self.state.config.start_path.clone();
         self.tab_manager.tabs.push(TabState { title, path });
         self.tab_manager.active = self.tab_manager.count().saturating_sub(1);
@@ -426,7 +422,7 @@ impl XionApp {
     /// Opens `path` in a new, active tab.
     ///
     /// This is what a later launch of the binary asks for. Unlike `add_tab` it
-    /// names the tab after the folder rather than "Ce PC N": the user asked for
+    /// names the tab after the folder rather than "This PC N": the user asked for
     /// somewhere in particular, so the tab strip should say where.
     pub(super) fn open_in_new_tab(&mut self, path: PathBuf) -> Task<UiMessage> {
         // Already open: go to it. Xion is the default file manager now, so a

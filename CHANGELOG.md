@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.2.4](https://github.com/Project-Colony/Xion/compare/v0.2.3...v0.2.4) (2027-01-01)
+
+
+### Fixes
+
+* **deps:** bump sevenz-rust2 from 0.25.0 to 0.28.0 ([#62](https://github.com/Project-Colony/Xion/issues/62)) ([629f809](https://github.com/Project-Colony/Xion/commit/629f8093d91f6b2814c4976d35453f8fa0686bfd))
+* **deps:** update zbus and zvariant for three security advisories ([#66](https://github.com/Project-Colony/Xion/issues/66)) ([4d1c40c](https://github.com/Project-Colony/Xion/commit/4d1c40c4d678e393ba6f8e6d144b4f1d19f99025))
+* **deps:** update zbus to 6.11.1 and walkdir to 3.1.1 ([#68](https://github.com/Project-Colony/Xion/issues/68)) ([ce43adb](https://github.com/Project-Colony/Xion/commit/ce43adbe85871ae087b4dafb7115faf528bc2ade))
+* name tabs and drives in the language of the window ([#69](https://github.com/Project-Colony/Xion/issues/69)) ([ff1031e](https://github.com/Project-Colony/Xion/commit/ff1031e4e7f5cf318f7c9ec8354c219c20361137))
+
 ## [0.2.3](https://github.com/Project-Colony/Xion/compare/v0.2.2...v0.2.3) (2026-12-25)
 
 

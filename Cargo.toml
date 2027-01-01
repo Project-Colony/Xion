@@ -95,7 +95,7 @@ flate2 = "1.1.11"
 sevenz-rust2 = { version = "0.28.0", default-features = false, features = ["bzip2", "compress", "ppmd"] }
 ignore = "0.4.35"
 encoding_rs = "0.8.44"
-mdns-sd = "0.22.0"
+mdns-sd = "0.23.1"
 
 # For the single instance. iced 0.14 still pulls in zbus 5 through mundy, which
 # reads the desktop appearance settings, so both versions are compiled until

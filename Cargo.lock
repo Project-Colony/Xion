@@ -5519,7 +5519,7 @@ dependencies = [
  "trash",
  "walkdir 3.1.1",
  "wgpu",
- "windows-sys 0.61.2",
+ "windows-sys 0.101.0",
  "xion",
  "zbus 6.11.1",
  "zip",

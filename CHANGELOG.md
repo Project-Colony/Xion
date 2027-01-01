@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.5](https://github.com/Project-Colony/Xion/compare/v0.2.4...v0.2.5) (2027-01-01)
+
+
+### Fixes
+
+* **deps:** bump smallvec from 1.16.6 to 1.16.8 ([#76](https://github.com/Project-Colony/Xion/issues/76)) ([078803d](https://github.com/Project-Colony/Xion/commit/078803df8cefb6f58bb48bc28ce968463931f5fe))
+* **deps:** bump the cargo-minor group with 18 updates ([#72](https://github.com/Project-Colony/Xion/issues/72)) ([ada7e29](https://github.com/Project-Colony/Xion/commit/ada7e294caff105c78dbfea139f7e59b1d9188f7))
+
 ## [0.2.4](https://github.com/Project-Colony/Xion/compare/v0.2.3...v0.2.4) (2027-01-01)
 
 
